@@ -5,7 +5,7 @@ Using a file instead of raw JSON-encoded attrs saves significant space in MODULE
 This is a separate repository to avoid dependency cycle issues, which Debian package graphs allow.
 """
 
-load(":deb_archive.bzl", "data_archive", "host_bsdtar")
+load(":deb_archive.bzl", "archive_listed_path", "data_archive", "host_bsdtar")
 
 def _deb_filemap_impl(rctx):
     # Contents indexes describe entire distributions and may be absent from
@@ -15,8 +15,14 @@ def _deb_filemap_impl(rctx):
     if result.return_code:
         fail("failed to list package files: %s" % result.stderr)
     rctx.delete("_archive")
-    files = [path.removeprefix("./") for path in result.stdout.splitlines() if not path.endswith("/")]
-    rctx.file("filemap.json", json.encode(files))
+    files = [
+        archive_listed_path(path).removeprefix("./")
+        for path in result.stdout.splitlines()
+        if not path.endswith("/")
+    ]
+
+    # Keep the filename bytes intact on Bazel 7, which otherwise re-encodes them.
+    rctx.file("filemap.json", json.encode(files), legacy_utf8 = False)
     rctx.file("BUILD.bazel", 'exports_files(["filemap.json"], visibility = ["//visibility:public"])\n')
 
 deb_filemap = repository_rule(
