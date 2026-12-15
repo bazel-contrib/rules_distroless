@@ -8,7 +8,7 @@ bzl_library(
     visibility = ["//visibility:public"],
     deps = [
         "@bazel_lib//lib:diff_test",
-        "@bazel_skylib//rules:write_file",
+        "@bazel_lib//lib:expand_template",
     ],
 )
 

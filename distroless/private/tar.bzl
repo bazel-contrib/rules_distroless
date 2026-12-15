@@ -1,6 +1,6 @@
 "mtree helpers"
 
-load("@bazel_skylib//lib:sets.bzl", "sets")
+load("@bazel_lib//lib:lists.bzl", "unique")
 load("@tar.bzl//tar:tar.bzl", tar = "tar_lib")
 
 DEFAULT_GID = "0"
@@ -77,7 +77,7 @@ def _array_content():
     content = []
     return struct(
         add = lambda c: content.append(c),
-        add_all = lambda c, uniquify = False: content.extend(c) if uniquify else content.extend(sets.make(c).to_list()),
+        add_all = lambda c, uniquify = False: content.extend(unique(c) if uniquify else c),
         to_list = lambda: content,
     )
 

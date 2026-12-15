@@ -1,16 +1,11 @@
 "normalization rules"
 
-load("@aspect_bazel_lib//lib:tar.bzl", tar = "tar_lib")
+load("@tar.bzl//tar:tar.bzl", tar = "tar_lib")
 
 TAR_TOOLCHAIN_TYPE = tar.toolchain_type
 
 def _deb_export_impl(ctx):
     bsdtar = ctx.toolchains[TAR_TOOLCHAIN_TYPE]
-
-    foreign_symlinks = {
-        symlink: json.decode(indices_json)
-        for (symlink, indices_json) in ctx.attr.foreign_symlinks.items()
-    }
 
     # foreign_symlinks maps label -> index string (reversed for Bazel 7.0.0 compatibility)
     for (target, indices_json) in ctx.attr.foreign_symlinks.items():

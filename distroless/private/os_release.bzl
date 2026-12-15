@@ -1,7 +1,7 @@
 "os release"
 
+load("@bazel_lib//lib:expand_template.bzl", "expand_template")
 load("@bazel_lib//lib:utils.bzl", "propagate_common_rule_attributes")
-load("@bazel_skylib//rules:write_file.bzl", "write_file")
 load("@tar.bzl//tar:tar.bzl", "tar")
 load(":tar.bzl", "tar_lib")
 
@@ -28,13 +28,14 @@ def os_release(
         **kwargs: other named arguments to expanded targets. see [common rule attributes](https://bazel.build/reference/be/common-definitions#common-attributes).
     """
     common_kwargs = propagate_common_rule_attributes(kwargs)
-    write_file(
+    expand_template(
         name = "%s_content" % name,
-        content = [
+        out = "%s.content" % name,
+        stamp = 0,
+        template = [
             "{}={}".format(key, value)
             for (key, value) in content.items()
         ] + [""],
-        out = "%s.content" % name,
         **common_kwargs
     )
 
