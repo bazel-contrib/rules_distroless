@@ -1,6 +1,6 @@
 "deb_import"
 
-load(":deb_archive.bzl", "data_archive", "host_bsdtar")
+load(":deb_archive.bzl", "archive_hardlink_targets", "archive_member_patterns", "data_archive", "host_bsdtar", "read_archive_members")
 load(":linker_script.bzl", "linker_script")
 load(":lockfile.bzl", "lockfile")
 load(":pkgconfig.bzl", "pkgconfig")
@@ -43,6 +43,7 @@ deb_export(
     foreign_symlinks = {foreign_symlinks},
     symlink_outs = {symlink_outs},
     outs = {outs},
+    extra_hardlink_targets = {extra_hardlink_targets},
     visibility = ["//visibility:public"]
 )
 
@@ -188,10 +189,6 @@ def _remap_linkopts(rctx, extract_dir, so_regular_files, self_files, depends_fil
 def _discover_contents(rctx, depends_on, depends_file_map, target_name, mergedusr = False):
     archive = data_archive(rctx)
     tar = host_bsdtar(rctx)
-    result = rctx.execute([tar, "-tvf", archive])
-    if result.return_code:
-        fail("failed to inspect %s: %s" % (archive, result.stderr))
-    contents_raw = result.stdout.splitlines()
 
     so_files = []
     a_files = []
@@ -201,58 +198,54 @@ def _discover_contents(rctx, depends_on, depends_file_map, target_name, mergedus
     pc_files = []
     o_files = []
     symlinks = {}
+    hardlinks = []
     so_regular_files = []
 
-    for line in contents_raw:
-        # Skip directories
-        if line.endswith("/"):
-            continue
-
-        line = line[line.find(" ./") + 3:]
+    for path, symlink_target, hardlink_target in read_archive_members(rctx, tar, archive):
+        # Hardlinks in excluded paths can still back selected members.
+        if hardlink_target != None:
+            hardlinks.append((path, hardlink_target))
 
         # Skip everything in man pages and examples
-        if line.startswith("usr/share"):
+        if path.startswith("usr/share"):
             continue
 
-        is_symlink_idx = line.find(" -> ")
         resolved_symlink = None
-        if is_symlink_idx != -1:
-            symlink_target = line[is_symlink_idx + 4:]
-            line = line[:is_symlink_idx]
-            if line.endswith(".pc"):
+        if symlink_target != None:
+            if path.endswith(".pc"):
                 continue
 
             # An absolute symlink
             if symlink_target.startswith("/"):
                 resolved_symlink = symlink_target.removeprefix("/")
             else:
-                resolved_symlink = resolve_symlink(line, symlink_target).removeprefix("./")
+                resolved_symlink = resolve_symlink(path, symlink_target).removeprefix("./")
 
-        if (line.endswith(".so") or line.find(".so.") != -1) and line.find("lib") != -1:
-            if line.find("libthread_db") != -1:
+        if (path.endswith(".so") or path.find(".so.") != -1) and path.find("lib") != -1:
+            if path.find("libthread_db") != -1:
                 continue
-            so_files.append(line)
+            so_files.append(path)
 
             # Regular-file .so (not a symlink) may be a GNU ld linker script.
             if resolved_symlink == None:
-                so_regular_files.append(line)
-        elif line.endswith(".a") and line.find("lib"):
-            a_files.append(line)
-        elif line.endswith(".pc") and line.find("pkgconfig"):
-            pc_files.append(line)
-        elif line.endswith(".h"):
-            h_files.append(line)
-        elif line.endswith(".hpp"):
-            hpp_files.append(line)
-        elif line.find("include/c++") != -1 or (line.find("usr/include/") != -1 and line[line.rfind("/") + 1:].find(".") == -1):
-            hpp_files_woext.append(line)
-        elif line.endswith(".o"):
-            o_files.append(line)
+                so_regular_files.append(path)
+        elif path.endswith(".a") and path.find("lib"):
+            a_files.append(path)
+        elif path.endswith(".pc") and path.find("pkgconfig"):
+            pc_files.append(path)
+        elif path.endswith(".h"):
+            h_files.append(path)
+        elif path.endswith(".hpp"):
+            hpp_files.append(path)
+        elif path.find("include/c++") != -1 or (path.find("usr/include/") != -1 and path[path.rfind("/") + 1:].find(".") == -1):
+            hpp_files_woext.append(path)
+        elif path.endswith(".o"):
+            o_files.append(path)
         else:
             continue
 
         if resolved_symlink:
-            symlinks[line] = resolved_symlink
+            symlinks[path] = resolved_symlink
 
     # Resolve symlinks
     # For each symlink, we check:
@@ -290,10 +283,13 @@ def _discover_contents(rctx, depends_on, depends_file_map, target_name, mergedus
     files_to_extract = so_regular_files + pc_files
     if files_to_extract:
         rctx.execute(["mkdir", "-p", _EXTRACT_DIR])
+        members_to_extract = files_to_extract + archive_hardlink_targets(files_to_extract, hardlinks)
+        patterns = rctx.path("_extract_members")
+        rctx.file(patterns, archive_member_patterns(members_to_extract), legacy_utf8 = False)
         result = rctx.execute(
-            [tar, "-xf", archive, "-C", _EXTRACT_DIR] +
-            ["./" + f for f in files_to_extract],
+            [tar, "-xf", archive, "-C", _EXTRACT_DIR, "--null", "-T", patterns],
         )
+        rctx.delete(patterns)
         if result.return_code:
             fail("failed to extract %s from %s: %s" % (files_to_extract, archive, result.stderr))
 
@@ -450,7 +446,7 @@ so_library(
             direct_deps = [":_so_libs"],
         )
 
-    return (build_file_content, outs, symlinks)
+    return (build_file_content, outs, symlinks, archive_hardlink_targets(outs, hardlinks))
 
 def _deb_import_impl(rctx):
     rctx.download_and_extract(
@@ -469,7 +465,7 @@ def _deb_import_impl(rctx):
                 provided_by[file] = dep_repo
 
     # TODO: only do this if package is -dev or dependent of a -dev pkg.
-    cc_import_targets, outs, symlinks = _discover_contents(
+    cc_import_targets, outs, symlinks, extra_hardlink_targets = _discover_contents(
         rctx,
         rctx.attr.depends_on,
         provided_by,
@@ -488,15 +484,17 @@ def _deb_import_impl(rctx):
         for (symlink, indices) in foreign_symlinks.items()
     }
 
+    # Archive names are already byte strings. Avoid re-encoding them on Bazel 7.
     rctx.file("BUILD.bazel", _DEB_IMPORT_BUILD_TMPL.format(
         mergedusr = rctx.attr.mergedusr,
         depends_on = ["@" + util.package_repo_name(dep_key, mergedusr = rctx.attr.mergedusr) + "//:data" for dep_key in rctx.attr.depends_on],
         target_name = rctx.attr.target_name,
         cc_import_targets = cc_import_targets,
         outs = outs,
+        extra_hardlink_targets = extra_hardlink_targets,
         foreign_symlinks = foreign_symlinks,
         symlink_outs = symlinks.keys(),
-    ))
+    ), legacy_utf8 = False)
 
     # Bazel < 8.3.0 has no repo_metadata.
     if hasattr(rctx, "repo_metadata"):

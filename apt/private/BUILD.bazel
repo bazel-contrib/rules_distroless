@@ -1,6 +1,7 @@
 load("@bazel_skylib//:bzl_library.bzl", "bzl_library")
 
 exports_files([
+    "deb_export.sh",
     "dpkg_statusd.sh",
     "dpkg_status.sh",
     "copy.sh.tmpl",
@@ -59,7 +60,10 @@ bzl_library(
     name = "deb_archive",
     srcs = ["deb_archive.bzl"],
     visibility = ["//apt:__subpackages__"],
-    deps = ["@bazel_lib//lib:repo_utils"],
+    deps = [
+        "@bazel_lib//lib:repo_utils",
+        "@bazel_lib//lib:strings",
+    ],
 )
 
 bzl_library(
@@ -111,7 +115,10 @@ bzl_library(
     name = "deb_export",
     srcs = ["deb_export.bzl"],
     visibility = ["//apt:__subpackages__"],
-    deps = ["@aspect_bazel_lib//lib:tar"],
+    deps = [
+        ":deb_archive",
+        "@aspect_bazel_lib//lib:tar",
+    ],
 )
 
 bzl_library(
