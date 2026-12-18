@@ -14,11 +14,18 @@ bzl_library(
     ],
 )
 
+# package_metadata does not ship bzl_library targets; wrap its purl sources.
+bzl_library(
+    name = "purl",
+    srcs = ["@package_metadata//purl:srcs"],
+)
+
 bzl_library(
     name = "extensions",
     srcs = ["extensions.bzl"],
     visibility = ["//visibility:public"],
     deps = [
+        ":purl",
         "//apt/private:apt_deb_repository",
         "//apt/private:apt_dep_resolver",
         "//apt/private:deb_filemap",
