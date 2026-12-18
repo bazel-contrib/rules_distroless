@@ -6,6 +6,10 @@ load(":lockfile.bzl", "lockfile")
 load(":pkgconfig.bzl", "pkgconfig")
 load(":util.bzl", "util")
 
+# Bazel 7 has no `package_metadata` attribute on build rules; the metadata
+# aspects read `applicable_licenses` instead.
+_METADATA_ATTR = "package_metadata" if hasattr(native, "bazel_version") and not native.bazel_version.startswith("7.") else "applicable_licenses"
+
 # BUILD.bazel template
 _DEB_IMPORT_BUILD_TMPL = '''
 load("@rules_distroless//apt/private:deb_postfix.bzl", "deb_postfix")
@@ -29,9 +33,7 @@ deb_postfix(
     outs = ["content.tar.gz"],
     mergedusr = {mergedusr},
     visibility = ["//visibility:public"],
-    package_metadata = [
-        ":package_metadata",
-    ],
+    {metadata_attr} = [":package_metadata"],
 )
 
 filegroup(
@@ -507,6 +509,7 @@ def _deb_import_impl(rctx):
         foreign_symlinks = foreign_symlinks,
         symlink_outs = symlinks.keys(),
         purl = repr(rctx.attr.purl),
+        metadata_attr = _METADATA_ATTR,
     ))
 
     # Bazel < 8.3.0 has no repo_metadata.

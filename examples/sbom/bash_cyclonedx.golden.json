@@ -15,67 +15,67 @@
   },
   "components": [
     {
-      "bom-ref": "pkg:deb/debian/base-files@11.1%2Bdeb11u11?arch=amd64&distro=bullseye",
+      "bom-ref": "pkg:deb/debian/base-files@11.1%2Bdeb11u11?arch=amd64&checksum=sha256%3Aa7cc59f25ad7f3b87c000f33baf12678592be2c62776d03cf8f0f935f846acdc&distro=bullseye&file_name=base-files_11.1%2Bdeb11u11_amd64.deb",
       "type": "library",
       "name": "debian/base-files",
       "version": "11.1+deb11u11",
-      "purl": "pkg:deb/debian/base-files@11.1%2Bdeb11u11?arch=amd64&distro=bullseye"
+      "purl": "pkg:deb/debian/base-files@11.1%2Bdeb11u11?arch=amd64&checksum=sha256%3Aa7cc59f25ad7f3b87c000f33baf12678592be2c62776d03cf8f0f935f846acdc&distro=bullseye&file_name=base-files_11.1%2Bdeb11u11_amd64.deb"
     },
     {
-      "bom-ref": "pkg:deb/debian/bash@5.1-2%2Bdeb11u1?arch=amd64&distro=bullseye",
+      "bom-ref": "pkg:deb/debian/bash@5.1-2%2Bdeb11u1?arch=amd64&checksum=sha256%3Af702ef058e762d7208a9c83f6f6bbf02645533bfd615c54e8cdcce842cd57377&distro=bullseye&file_name=bash_5.1-2%2Bdeb11u1_amd64.deb",
       "type": "library",
       "name": "debian/bash",
       "version": "5.1-2+deb11u1",
-      "purl": "pkg:deb/debian/bash@5.1-2%2Bdeb11u1?arch=amd64&distro=bullseye"
+      "purl": "pkg:deb/debian/bash@5.1-2%2Bdeb11u1?arch=amd64&checksum=sha256%3Af702ef058e762d7208a9c83f6f6bbf02645533bfd615c54e8cdcce842cd57377&distro=bullseye&file_name=bash_5.1-2%2Bdeb11u1_amd64.deb"
     },
     {
-      "bom-ref": "pkg:deb/debian/debianutils@4.11.2?arch=amd64&distro=bullseye",
+      "bom-ref": "pkg:deb/debian/debianutils@4.11.2?arch=amd64&checksum=sha256%3A83d21669c5957e3eaee20096a7d8c596bd07f57f1e95dc74f192b3fb7bb2e6a9&distro=bullseye&file_name=debianutils_4.11.2_amd64.deb",
       "type": "library",
       "name": "debian/debianutils",
       "version": "4.11.2",
-      "purl": "pkg:deb/debian/debianutils@4.11.2?arch=amd64&distro=bullseye"
+      "purl": "pkg:deb/debian/debianutils@4.11.2?arch=amd64&checksum=sha256%3A83d21669c5957e3eaee20096a7d8c596bd07f57f1e95dc74f192b3fb7bb2e6a9&distro=bullseye&file_name=debianutils_4.11.2_amd64.deb"
     },
     {
-      "bom-ref": "pkg:deb/debian/gcc-10-base@10.2.1-6?arch=amd64&distro=bullseye",
+      "bom-ref": "pkg:deb/debian/gcc-10-base@10.2.1-6?arch=amd64&checksum=sha256%3Abe65535e94f95fbf04b104e8ab36790476f063374430f7dfc6c516cbe2d2cd1e&distro=bullseye&file_name=gcc-10-base_10.2.1-6_amd64.deb",
       "type": "library",
       "name": "debian/gcc-10-base",
       "version": "10.2.1-6",
-      "purl": "pkg:deb/debian/gcc-10-base@10.2.1-6?arch=amd64&distro=bullseye"
+      "purl": "pkg:deb/debian/gcc-10-base@10.2.1-6?arch=amd64&checksum=sha256%3Abe65535e94f95fbf04b104e8ab36790476f063374430f7dfc6c516cbe2d2cd1e&distro=bullseye&file_name=gcc-10-base_10.2.1-6_amd64.deb"
     },
     {
-      "bom-ref": "pkg:deb/debian/libc6@2.31-13%2Bdeb11u11?arch=amd64&distro=bullseye",
+      "bom-ref": "pkg:deb/debian/libc6@2.31-13%2Bdeb11u11?arch=amd64&checksum=sha256%3A05f7264da867b37f4c5ce49266b558ea1e81e05a9464f623152fca70f3550282&distro=bullseye&file_name=libc6_2.31-13%2Bdeb11u11_amd64.deb",
       "type": "library",
       "name": "debian/libc6",
       "version": "2.31-13+deb11u11",
-      "purl": "pkg:deb/debian/libc6@2.31-13%2Bdeb11u11?arch=amd64&distro=bullseye"
+      "purl": "pkg:deb/debian/libc6@2.31-13%2Bdeb11u11?arch=amd64&checksum=sha256%3A05f7264da867b37f4c5ce49266b558ea1e81e05a9464f623152fca70f3550282&distro=bullseye&file_name=libc6_2.31-13%2Bdeb11u11_amd64.deb"
     },
     {
-      "bom-ref": "pkg:deb/debian/libcrypt1@1%3A4.4.18-4?arch=amd64&distro=bullseye",
+      "bom-ref": "pkg:deb/debian/libcrypt1@1%3A4.4.18-4?arch=amd64&checksum=sha256%3Af617952df0c57b4ee039448e3941bccd3f97bfff71e9b0f87ca6dae15cb3f5ef&distro=bullseye&file_name=libcrypt1_4.4.18-4_amd64.deb",
       "type": "library",
       "name": "debian/libcrypt1",
       "version": "1:4.4.18-4",
-      "purl": "pkg:deb/debian/libcrypt1@1%3A4.4.18-4?arch=amd64&distro=bullseye"
+      "purl": "pkg:deb/debian/libcrypt1@1%3A4.4.18-4?arch=amd64&checksum=sha256%3Af617952df0c57b4ee039448e3941bccd3f97bfff71e9b0f87ca6dae15cb3f5ef&distro=bullseye&file_name=libcrypt1_4.4.18-4_amd64.deb"
     },
     {
-      "bom-ref": "pkg:deb/debian/libgcc-s1@10.2.1-6?arch=amd64&distro=bullseye",
+      "bom-ref": "pkg:deb/debian/libgcc-s1@10.2.1-6?arch=amd64&checksum=sha256%3Ae478f2709d8474165bb664de42e16950c391f30eaa55bc9b3573281d83a29daf&distro=bullseye&file_name=libgcc-s1_10.2.1-6_amd64.deb",
       "type": "library",
       "name": "debian/libgcc-s1",
       "version": "10.2.1-6",
-      "purl": "pkg:deb/debian/libgcc-s1@10.2.1-6?arch=amd64&distro=bullseye"
+      "purl": "pkg:deb/debian/libgcc-s1@10.2.1-6?arch=amd64&checksum=sha256%3Ae478f2709d8474165bb664de42e16950c391f30eaa55bc9b3573281d83a29daf&distro=bullseye&file_name=libgcc-s1_10.2.1-6_amd64.deb"
     },
     {
-      "bom-ref": "pkg:deb/debian/libtinfo6@6.2%2B20201114-2%2Bdeb11u2?arch=amd64&distro=bullseye",
+      "bom-ref": "pkg:deb/debian/libtinfo6@6.2%2B20201114-2%2Bdeb11u2?arch=amd64&checksum=sha256%3A96ed58b8fd656521e08549c763cd18da6cff1b7801a3a22f29678701a95d7e7b&distro=bullseye&file_name=libtinfo6_6.2%2B20201114-2%2Bdeb11u2_amd64.deb",
       "type": "library",
       "name": "debian/libtinfo6",
       "version": "6.2+20201114-2+deb11u2",
-      "purl": "pkg:deb/debian/libtinfo6@6.2%2B20201114-2%2Bdeb11u2?arch=amd64&distro=bullseye"
+      "purl": "pkg:deb/debian/libtinfo6@6.2%2B20201114-2%2Bdeb11u2?arch=amd64&checksum=sha256%3A96ed58b8fd656521e08549c763cd18da6cff1b7801a3a22f29678701a95d7e7b&distro=bullseye&file_name=libtinfo6_6.2%2B20201114-2%2Bdeb11u2_amd64.deb"
     },
     {
-      "bom-ref": "pkg:deb/debian/mawk@1.3.4.20200120-2?arch=amd64&distro=bullseye",
+      "bom-ref": "pkg:deb/debian/mawk@1.3.4.20200120-2?arch=amd64&checksum=sha256%3A0bc92b1b1851fbdf3343c527fefca7296a7b82ea36b8597924991140b541fc34&distro=bullseye&file_name=mawk_1.3.4.20200120-2_amd64.deb",
       "type": "library",
       "name": "debian/mawk",
       "version": "1.3.4.20200120-2",
-      "purl": "pkg:deb/debian/mawk@1.3.4.20200120-2?arch=amd64&distro=bullseye"
+      "purl": "pkg:deb/debian/mawk@1.3.4.20200120-2?arch=amd64&checksum=sha256%3A0bc92b1b1851fbdf3343c527fefca7296a7b82ea36b8597924991140b541fc34&distro=bullseye&file_name=mawk_1.3.4.20200120-2_amd64.deb"
     }
   ]
 }
