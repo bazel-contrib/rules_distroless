@@ -1,7 +1,7 @@
 "osrelease"
 
+load("@bazel_lib//lib:expand_template.bzl", "expand_template")
 load("@bazel_lib//lib:utils.bzl", "propagate_common_rule_attributes")
-load("@bazel_skylib//rules:write_file.bzl", "write_file")
 load("@tar.bzl//tar:tar.bzl", "tar")
 load(":tar.bzl", "tar_lib")
 
@@ -27,9 +27,11 @@ def passwd(name, entries, mode = "0644", time = "0.0", **kwargs):
         **kwargs: other named arguments to expanded targets. see [common rule attributes](https://bazel.build/reference/be/common-definitions#common-attributes).
     """
     common_kwargs = propagate_common_rule_attributes(kwargs)
-    write_file(
+    expand_template(
         name = "%s_content" % name,
-        content = [
+        out = "%s.content" % name,
+        stamp = 0,
+        template = [
             # See: https://www.ibm.com/docs/kk/aix/7.2?topic=files-etcpasswd-file#passwd_security__a21597b8__title__1
             ":".join([
                 entry["username"],
@@ -42,7 +44,6 @@ def passwd(name, entries, mode = "0644", time = "0.0", **kwargs):
             ])
             for entry in entries
         ] + [""],
-        out = "%s.content" % name,
         **common_kwargs
     )
 

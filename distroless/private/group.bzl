@@ -1,7 +1,7 @@
 "group"
 
+load("@bazel_lib//lib:expand_template.bzl", "expand_template")
 load("@bazel_lib//lib:utils.bzl", "propagate_common_rule_attributes")
-load("@bazel_skylib//rules:write_file.bzl", "write_file")
 load("@tar.bzl//tar:tar.bzl", "tar")
 load(":tar.bzl", "tar_lib")
 load(":util.bzl", "util")
@@ -20,9 +20,11 @@ def group(name, entries, time = "0.0", mode = "0644", **kwargs):
         **kwargs: other named arguments to expanded targets. see [common rule attributes](https://bazel.build/reference/be/common-definitions#common-attributes).
     """
     common_kwargs = propagate_common_rule_attributes(kwargs)
-    write_file(
+    expand_template(
         name = "%s_content" % name,
-        content = [
+        out = "%s.content" % name,
+        stamp = 0,
+        template = [
             # See https://www.ibm.com/docs/en/aix/7.2?topic=files-etcgroup-file#group_security__a3179518__title__1
             ":".join([
                 util.get_attr(entry, "name"),
@@ -32,7 +34,6 @@ def group(name, entries, time = "0.0", mode = "0644", **kwargs):
             ])
             for entry in entries
         ] + [""],
-        out = "%s.content" % name,
         **common_kwargs
     )
 

@@ -1,7 +1,7 @@
 "Make shorter assertions"
 
 load("@bazel_lib//lib:diff_test.bzl", "diff_test")
-load("@bazel_skylib//rules:write_file.bzl", "write_file")
+load("@bazel_lib//lib:expand_template.bzl", "expand_template")
 
 def assert_tar_mtree(name, actual, expected):
     """
@@ -23,11 +23,11 @@ def assert_tar_mtree(name, actual, expected):
         toolchains = ["@bsd_tar_toolchains//:resolved_toolchain"],
     )
 
-    write_file(
+    expand_template(
         name = expected_mtree,
         out = "_{}.expected".format(name),
-        content = [expected],
-        newline = "unix",
+        stamp = 0,
+        template = [expected],
     )
 
     diff_test(
@@ -63,11 +63,11 @@ def assert_tar_listing(name, actual, expected):
         toolchains = ["@bsd_tar_toolchains//:resolved_toolchain"],
     )
 
-    write_file(
+    expand_template(
         name = expected_listing_raw,
         out = "_{}.expected_raw".format(name),
-        content = [expected],
-        newline = "unix",
+        stamp = 0,
+        template = [expected],
     )
 
     native.genrule(
