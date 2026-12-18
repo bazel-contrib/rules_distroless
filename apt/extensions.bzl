@@ -466,7 +466,12 @@ def _distroless_extension(mctx):
     for suite in sources.keys():
         release = releases.get(suite, {})
         sources[suite]["vendor"] = resolve_vendor(suite, sources[suite].get("vendor", ""), release.get("origin", ""), strict_vendor)
-        sources[suite]["distro"] = release.get("codename", "") or suite
+        # The release codename without the archive pocket (`trixie-security` -> `trixie`), the way
+        # OSV spells it: the Release file of a pocket names the pocket as its `Codename`.
+        distro = release.get("codename", "") or suite
+        for pocket in ["-security", "-updates", "-backports", "-proposed"]:
+            distro = distro.removesuffix(pocket)
+        sources[suite]["distro"] = distro
     dependency_sets = glock.dependency_sets()
 
     resolution_queue = []
