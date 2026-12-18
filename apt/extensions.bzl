@@ -184,7 +184,8 @@ def _fetch_and_parse_sources(mctx, repo, glock, snapshot_indices, formats):
         release = releases.setdefault(dist, {"origin": "", "codename": ""})
         origin = fields.get("Origin", "")
         if origin and release["origin"] and origin != release["origin"]:
-            fail("suite `%s` is served with conflicting Release `Origin` values: `%s` and `%s`" % (dist, release["origin"], origin))
+            # Only an error when the vendor has to be derived from the Origin.
+            release["origin_conflict"] = (release["origin"], origin)
         if origin:
             release["origin"] = origin
         if not release["codename"]:
@@ -465,6 +466,8 @@ def _distroless_extension(mctx):
     # qualifier from the Release `Codename` (falling back to the suite name).
     for suite in sources.keys():
         release = releases.get(suite, {})
+        if release.get("origin_conflict") and not sources[suite].get("vendor", ""):
+            fail("suite `%s` is served with conflicting Release `Origin` values: `%s` and `%s`. Set `vendor` explicitly on the matching `apt.sources_list`." % ((suite,) + release["origin_conflict"]))
         sources[suite]["vendor"] = resolve_vendor(suite, sources[suite].get("vendor", ""), release.get("origin", ""), strict_vendor)
         # The release codename without the archive pocket (`trixie-security` -> `trixie`), the way
         # OSV spells it: the Release file of a pocket names the pocket as its `Codename`.
