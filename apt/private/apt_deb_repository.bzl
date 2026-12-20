@@ -3,34 +3,30 @@
 load(":util.bzl", "util")
 load(":version_constraint.bzl", "version_constraint")
 
-def _parse_repository(state, contents, roots, dist):
+def _parse_repository(state, contents, roots, dist, package_fields = None):
     last_key = ""
     pkg = {}
     for group in contents.split("\n\n"):
         for line in group.split("\n"):
-            if line.strip() == "":
+            # This allows for (more) graceful parsing of Package metadata (such as X-* attributes)
+            # which may contain patterns that are non-standard. This logic is intended to closely follow
+            # the Debian team's parser logic:
+            # * https://salsa.debian.org/python-debian-team/python-debian/-/blob/master/src/debian/deb822.py?ref_type=heads#L788
+            key, separator, value = line.partition(": ")
+            if not separator and not line.strip():
                 continue
             if line[0] == " ":
                 pkg[last_key] += "\n" + line
                 continue
 
-            # This allows for (more) graceful parsing of Package metadata (such as X-* attributes)
-            # which may contain patterns that are non-standard. This logic is intended to closely follow
-            # the Debian team's parser logic:
-            # * https://salsa.debian.org/python-debian-team/python-debian/-/blob/master/src/debian/deb822.py?ref_type=heads#L788
-            split = line.split(": ", 1)
-            key = split[0]
-            value = ""
-
-            if len(split) == 2:
-                value = split[1]
-
             last_key = key
             pkg[key] = value
 
-        if len(pkg.keys()) != 0:
+        if pkg:
             if "Package" not in pkg:
                 fail("Invalid debian package index format. No 'Package' key found in entry: {}".format(pkg))
+            if package_fields != None:
+                pkg = {k: pkg[k] for k in package_fields if k in pkg}
             pkg["Roots"] = roots
             pkg["Dist"] = dist
             _add_package(state, pkg)
@@ -132,7 +128,12 @@ def _add_source_if_not_present(state, source):
             for key in keys:
                 state.sources[key] = (urls, dist, comp, arch, gpg_keys)
 
-def _create():
+def _create(additional_package_fields = None):
+    # With no selection, package() callers can inspect every field as before.
+    # A selection must retain the real and virtual package lookup keys.
+    package_fields = None
+    if additional_package_fields != None:
+        package_fields = ["Architecture", "Package", "Provides", "Version"] + list(additional_package_fields)
     state = struct(
         sources = dict(),
         packages = dict(),
@@ -142,7 +143,7 @@ def _create():
     return struct(
         add_source = lambda source: _add_source_if_not_present(state, source),
         sources = lambda: state.sources,
-        parse_package_index = lambda contents, roots, dist: _parse_repository(state, contents, roots, dist),
+        parse_package_index = lambda contents, roots, dist: _parse_repository(state, contents, roots, dist, package_fields),
         package_versions = lambda **kwargs: _package_versions(state, **kwargs),
         virtual_packages = lambda **kwargs: _virtual_packages(state, **kwargs),
         package = lambda **kwargs: _package(state, **kwargs),
