@@ -1,9 +1,46 @@
 "unit tests for resolution of package dependencies"
 
 load("@bazel_skylib//lib:unittest.bzl", "asserts", "unittest")
-load("//apt/private:apt_deb_repository.bzl", deb_repository = "DO_NOT_DEPEND_ON_THIS_TEST_ONLY")
+load("//apt/private:apt_deb_repository.bzl", "deb_repository", test_repository = "DO_NOT_DEPEND_ON_THIS_TEST_ONLY")
 load("//apt/private:apt_dep_resolver.bzl", "dependency_resolver")
 load("//apt/private:version_constraint.bzl", "version_constraint")
+
+def _package_field_selection_test(ctx):
+    env = unittest.begin(ctx)
+
+    contents = """Package: server
+Version: 1
+Architecture: amd64
+Provides: virtual-server
+Description: Example
+ Extra detail: a continuation
+X-Custom
+"""
+    description = "Example\n Extra detail: a continuation"
+    for repo, extra in [
+        (deb_repository.new(), {"Description": description, "X-Custom": ""}),
+        (deb_repository.new(additional_package_fields = ["Description"]), {"Description": description}),
+        (deb_repository.new(additional_package_fields = []), {}),
+    ]:
+        repo.parse_package_index(contents, ["mirror"], "stable")
+
+        expected = {
+            "Architecture": "amd64",
+            "Dist": "stable",
+            "Package": "server",
+            "Provides": "virtual-server",
+            "Roots": ["mirror"],
+            "Version": "1",
+        } | extra
+
+        package = repo.package(name = "server", version = "1", arch = "amd64")
+        asserts.equals(env, expected, package)
+        providers = repo.virtual_packages(name = "virtual-server", arch = "amd64")
+        asserts.equals(env, [expected], [pkg for pkg, _ in providers])
+
+    return unittest.end(env)
+
+package_field_selection_test = unittest.make(_package_field_selection_test)
 
 def _parse_depends_test(ctx):
     env = unittest.begin(ctx)
@@ -112,7 +149,7 @@ _test_version = "2.38.1-5"
 _test_arch = "amd64"
 
 def _make_index():
-    idx = deb_repository.new()
+    idx = test_repository.new()
     resolution = dependency_resolver.new(idx)
 
     def _add_package(idx, **kwargs):
@@ -587,6 +624,7 @@ def resolution_tests():
         Depends: ruby
         ```
     """
+    package_field_selection_test(name = _TEST_SUITE_PREFIX + "package_field_selection")
     parse_depends_test(name = _TEST_SUITE_PREFIX + "parse_depends")
     resolve_optionals_test(name = _TEST_SUITE_PREFIX + "resolve_optionals")
     resolve_architecture_specific_packages_test(name = _TEST_SUITE_PREFIX + "resolve_architectures_specific")

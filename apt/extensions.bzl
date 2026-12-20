@@ -16,6 +16,17 @@ ALL_SUPPORTED_ARCHES = ["armel", "armhf", "arm64", "i386", "amd64", "mips64el", 
 
 ITERATION_MAX = 2147483646
 
+# Fields the resolver and lock writer read in addition to the lookup keys.
+_ADDITIONAL_PACKAGE_FIELDS = [
+    "Depends",
+    "Filename",
+    "Pre-Depends",
+    "Priority",
+    "SHA256",
+    "Section",
+    "Size",
+]
+
 def _get_auth(mctx, urls):
     """Given the list of URLs obtain the correct auth dict."""
     if "NETRC" in mctx.os.environ:
@@ -280,7 +291,7 @@ def _distroless_extension(mctx):
 
     snapshot_indices = {}
 
-    repo = deb_repository.new()
+    repo = deb_repository.new(additional_package_fields = _ADDITIONAL_PACKAGE_FIELDS)
     resolver = dependency_resolver.new(repo)
 
     for mod in mctx.modules:
