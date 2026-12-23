@@ -514,6 +514,32 @@ def _resolve_same_virtual_provider_across_suites_test(ctx):
 
 resolve_same_virtual_provider_across_suites_test = unittest.make(_resolve_same_virtual_provider_across_suites_test)
 
+def _resolve_newest_required_provider_test(ctx):
+    env = unittest.begin(ctx)
+
+    versions = {"bookworm": "1:2.38.1-5+deb12u1", "bookworm-security": "1:2.38.1-5+deb12u3"}
+    for order in [("bookworm", "bookworm-security"), ("bookworm-security", "bookworm")]:
+        idx = _make_index()
+        for dist in order:
+            idx.add_package(package = "mount", version = versions[dist], priority = "required", provides = "mounter", dist = dist)
+
+        # Neither a newer optional provider nor another required package replaces the first required one.
+        idx.add_package(package = "other", version = "9:1", priority = "optional", provides = "mounter", dist = "bookworm")
+        idx.add_package(package = "another", version = "9:2", priority = "required", provides = "mounter", dist = "bookworm")
+
+        (package, _) = idx.resolution.resolve_package(
+            name = "mounter",
+            version = None,
+            arch = _test_arch,
+        )
+        asserts.equals(env, "mount", package["Package"])
+        asserts.equals(env, versions["bookworm-security"], package["Version"], "indexed in order {}".format(order))
+        asserts.equals(env, "bookworm-security", package["Dist"])
+
+    return unittest.end(env)
+
+resolve_newest_required_provider_test = unittest.make(_resolve_newest_required_provider_test)
+
 def _resolve_multiple_virtual_packages_test(ctx):
     env = unittest.begin(ctx)
 
@@ -598,4 +624,5 @@ def resolution_tests():
     resolve_suite_constraint_multiple_suites_test(name = _TEST_SUITE_PREFIX + "resolve_suite_constraint_multiple_suites")
     resolve_virtual_package_suite_constraint_test(name = _TEST_SUITE_PREFIX + "resolve_virtual_package_suite_constraint")
     resolve_same_virtual_provider_across_suites_test(name = _TEST_SUITE_PREFIX + "resolve_same_virtual_provider_across_suites")
+    resolve_newest_required_provider_test(name = _TEST_SUITE_PREFIX + "resolve_newest_required_provider")
     resolve_multiple_virtual_packages_test(name = _TEST_SUITE_PREFIX + "resolve_multiple_virtual_packages")
