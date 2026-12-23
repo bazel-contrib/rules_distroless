@@ -43,10 +43,15 @@ _SNAPSHOT_DOMAINS = [
 ]
 
 def _is_snapshot_uri(uri):
-    for domain in _SNAPSHOT_DOMAINS:
-        if domain in uri:
-            return True
-    return False
+    """Returns whether the host of `uri` is a known snapshot archive.
+
+    A mirror can have a snapshot domain in its path or as part of its own name,
+    but its indices are not immutable, so match the whole host.
+    """
+    (scheme, separator, rest) = uri.partition("://")
+    if not separator or scheme not in ["http", "https"]:
+        return False
+    return rest.split("/")[0] in _SNAPSHOT_DOMAINS
 
 def _index_fact_key(dist, component, architecture, index_type, urls):
     """Cache key for the integrity/format facts of a single package index.
