@@ -51,5 +51,38 @@ def _glob_match_test(ctx):
 
 glob_match_test = unittest.make(_glob_match_test)
 
+def _is_snapshot_uri_test(ctx):
+    env = unittest.begin(ctx)
+
+    for uri in [
+        "https://snapshot.debian.org/archive/debian/20240210T223313Z",
+        "http://snapshot.debian.org/archive/debian/20240210T223313Z",
+        "https://snapshot-cloudflare.debian.org/archive/debian/20240210T223313Z",
+        "https://snapshot.ubuntu.com/ubuntu/20240301T030400Z",
+        "https://snapshot.ubuntu.com",
+    ]:
+        asserts.true(env, util.is_snapshot_uri(uri), uri)
+
+    for uri in [
+        "https://deb.debian.org/debian",
+        # The domain is only part of the host.
+        "https://snapshot.debian.org.example.com/debian",
+        "https://mirror-snapshot.debian.org/debian",
+        # The domain is not in the host.
+        "https://mirror.example.com/snapshot.debian.org/debian",
+        "https://mirror.example.com/debian?upstream=https://snapshot.debian.org/",
+        "https://snapshot.debian.org@mirror.example.com/debian",
+        # Another server on the same host.
+        "https://snapshot.debian.org:8443/debian",
+        "file:///srv/snapshot.debian.org/debian",
+        "snapshot.debian.org/archive/debian",
+    ]:
+        asserts.false(env, util.is_snapshot_uri(uri), uri)
+
+    return unittest.end(env)
+
+is_snapshot_uri_test = unittest.make(_is_snapshot_uri_test)
+
 def util_tests():
+    is_snapshot_uri_test(name = _TEST_SUITE_PREFIX + "is_snapshot_uri")
     glob_match_test(name = _TEST_SUITE_PREFIX + "glob_match")
