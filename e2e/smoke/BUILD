@@ -1,6 +1,9 @@
+load("@bazel_lib//lib:diff_test.bzl", "diff_test")
 load("@bazel_lib//lib:transitions.bzl", "platform_transition_filegroup")
 load("@bazel_skylib//rules:build_test.bzl", "build_test")
+load("@bazel_skylib//rules:write_file.bzl", "write_file")
 load("@container_structure_test//:defs.bzl", "container_structure_test")
+load("@resolved_packages//:resolved_packages.bzl", "RESOLVED_PACKAGES")
 load("@rules_distroless//distroless:defs.bzl", "cacerts", "group", "passwd")
 load("@rules_oci//oci:defs.bzl", "oci_image", "oci_load")
 load("@tar.bzl", "tar")
@@ -155,3 +158,69 @@ build_test(
         "@bullseye//tzdata",
     ],
 )
+
+# For every resolved package, print its name and architecture from the control
+# archive if the paired data archive ships that package's documentation.
+[
+    genrule(
+        name = "resolved_packages_%s_actual" % arch,
+        srcs = [
+            label
+            for package in packages
+            for label in (
+                package.control,
+                package.data,
+            )
+        ],
+        outs = ["resolved_packages_%s.actual" % arch],
+        cmd = """
+set -- %s
+while [ $$# -gt 0 ]; do
+    control=$$($(BSDTAR_BIN) -xOf "$$1" ./control)
+    name=$$(sed -n 's/^Package: //p' <<< "$$control")
+    architecture=$$(sed -n 's/^Architecture: //p' <<< "$$control")
+    $(BSDTAR_BIN) -tf "$$2" > $@.files
+    grep -Eq "^[.]/usr/share/doc/$$name(/|$$)" $@.files
+    echo "$$name $$architecture"
+    shift 2
+done | LC_ALL=C sort > $@
+rm $@.files
+""" % " ".join([
+            "$(execpath %s) $(execpath %s)" % (
+                package.control,
+                package.data,
+            )
+            for package in packages
+        ]),
+        toolchains = ["@bsd_tar_toolchains//:resolved_toolchain"],
+    )
+    for arch, packages in RESOLVED_PACKAGES.items()
+]
+
+# Only libncurses6 and ncurses-base are requested; the rest are transitive.
+[
+    write_file(
+        name = "resolved_packages_%s_expected" % arch,
+        out = "resolved_packages_%s.expected" % arch,
+        content = [
+            "gcc-10-base %s" % arch,
+            "libc6 %s" % arch,
+            "libcrypt1 %s" % arch,
+            "libgcc-s1 %s" % arch,
+            "libncurses6 %s" % arch,
+            "libtinfo6 %s" % arch,
+            "ncurses-base all",
+            "",
+        ],
+    )
+    for arch in RESOLVED_PACKAGES
+]
+
+[
+    diff_test(
+        name = "resolved_packages_%s_test" % arch,
+        file1 = ":resolved_packages_%s_actual" % arch,
+        file2 = ":resolved_packages_%s_expected" % arch,
+    )
+    for arch in ("amd64", "arm64")
+]

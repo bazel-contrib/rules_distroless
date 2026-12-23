@@ -632,6 +632,26 @@ You can use the package like so: `@<REPO>//<PACKAGE>/<ARCH>:<TARGET>`.
 
 E.g. for the previous example, you could use `@bullseye//perl/amd64:data`.
 
+### Resolved packages
+
+Each dependency set repository also provides `resolved_packages.bzl`. It
+defines `RESOLVED_PACKAGES`, which maps each Debian architecture to a list of
+structs with the `data` and `control` labels of every resolved package,
+including transitive dependencies. Use it in rules that need both archives of
+each package, for example to write the file lists in `/var/lib/dpkg/info`:
+
+```starlark
+load("@noble//:resolved_packages.bzl", "RESOLVED_PACKAGES")
+
+filegroup(
+    name = "amd64_controls",
+    srcs = [package.control for package in RESOLVED_PACKAGES["amd64"]],
+)
+```
+
+The list describes the resolution result, so it does not reflect dependencies
+that a custom `apt.package_template` leaves out.
+
 ### Lockfiles
 
 As mentioned, the macro can be used without a lock because the lock will be
