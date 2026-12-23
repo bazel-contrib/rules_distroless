@@ -7,6 +7,9 @@ bazel_dep(name = "rules_oci", version = "2.0.0", dev_dependency = True)
 
 bazel_dep(name = "tar.bzl", version = "0.10.7")
 
+tar_toolchains = use_extension("@tar.bzl//tar:extensions.bzl", "toolchains")
+use_repo(tar_toolchains, "bsd_tar_toolchains")
+
 local_path_override(
     module_name = "rules_distroless",
     path = "../..",
@@ -87,6 +90,18 @@ apt.install(
         "cloud-sdk",
     ],
 )
+apt.install(
+    dependency_set = "resolved_packages",
+    packages = [
+        "libncurses6",
+        "ncurses-base",
+    ],
+    suites = [
+        "bullseye",
+        "bullseye-security",
+        "bullseye-updates",
+    ],
+)
 apt.package_template(
     additional_variables = {
         "custom_annotation": "smoke_test_custom_variable",
@@ -96,4 +111,4 @@ apt.package_template(
     template_file = "//:custom_package.BUILD.tmpl",
 )
 apt.lock(into = ":bullseye.lock.json")
-use_repo(apt, "bullseye")
+use_repo(apt, "bullseye", "resolved_packages")
